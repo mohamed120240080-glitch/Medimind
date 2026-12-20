@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E5A4F">
+<title>Medi Mind</title>
+<style>
+:root{--bg:#F2F6F4;--sf:#fff;--ink:#10241F;--mute:#475C56;--line:#D3DEDA;--brand:#0E5A4F;--onb:#fff;--ok:#17703F;--okb:#DDF1E4;--late:#8A5200;--lateb:#FCEBCB;--miss:#A8221A;--missb:#FADBD8;--wait:#1F4FA8;--waitb:#DCE7FA;--term:#0F1C19;--termt:#9EE6C4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0D1A17;--sf:#16292A;--ink:#E8F2EF;--mute:#9DB3AC;--line:#2A403B;--brand:#4FC3AA;--onb:#07211C;--ok:#6FD39A;--okb:#17382A;--late:#F1B65A;--lateb:#3D2E10;--miss:#FF9B92;--missb:#47201D;--wait:#8FB4FF;--waitb:#1B2E52;--term:#07110F}}
+:root[data-theme="dark"]{--bg:#0D1A17;--sf:#16292A;--ink:#E8F2EF;--mute:#9DB3AC;--line:#2A403B;--brand:#4FC3AA;--onb:#07211C;--ok:#6FD39A;--okb:#17382A;--late:#F1B65A;--lateb:#3D2E10;--miss:#FF9B92;--missb:#47201D;--wait:#8FB4FF;--waitb:#1B2E52;--term:#07110F}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:20px 16px 110px}
+h1{font-size:30px;line-height:1.15;margin:4px 0 2px}h2{font-size:20px;margin:26px 0 10px}p{margin:0 0 10px}
+.mute{color:var(--mute)}
+.card{background:var(--sf);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.hero{border:2px solid var(--brand);padding:20px}
+.alert{border:2px solid var(--miss);background:var(--missb)}
+.big{font-size:36px;font-weight:700;line-height:1.1;margin:2px 0 6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.chip{display:inline-block;font-weight:700;font-size:15px;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.ontime{background:var(--okb);color:var(--ok)}.late{background:var(--lateb);color:var(--late)}.missed{background:var(--missb);color:var(--miss)}.waiting{background:var(--waitb);color:var(--wait)}
+button,input{font:inherit}
+.btn{display:block;width:100%;min-height:52px;border-radius:12px;border:2px solid var(--brand);background:var(--sf);color:var(--brand);font-weight:700;padding:10px 14px;margin-top:8px;cursor:pointer}
+.btn.p{background:var(--brand);color:var(--onb)}.btn:disabled{opacity:.5}
+.btn.sm{display:inline-block;width:auto;min-height:44px;margin:0}
+input[type=text],input[type=time],input[type=tel]{min-height:48px;border:2px solid var(--line);border-radius:10px;padding:6px 10px;background:var(--sf);color:var(--ink);width:100%}
+label.chk{display:flex;gap:12px;align-items:center;min-height:48px}label.chk input{width:24px;height:24px;accent-color:var(--brand)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--wait);outline-offset:2px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--sf);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;min-height:60px;border:0;background:none;color:var(--mute);font-weight:700;font-size:14px;border-top:4px solid transparent;cursor:pointer}
+nav button[aria-current=page]{color:var(--brand);border-top-color:var(--brand)}
+.term{background:var(--term);color:var(--termt);font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;border-radius:12px;padding:12px;min-height:90px;max-height:180px;overflow:auto}
+.bars{display:flex;gap:8px;align-items:flex-end;height:120px;margin-top:8px}.bars div{flex:1;text-align:center;font-size:13px;color:var(--mute)}
+.bars i{display:block;width:100%;background:var(--brand);border-radius:6px 6px 0 0;min-height:4px}
+.msg{padding:8px 0;border-bottom:1px solid var(--line)}.msg:last-child{border:0}
+html.lg body{font-size:21px}
+.top{background:radial-gradient(circle at 92% 0,rgba(255,255,255,.25),transparent 55%),var(--brand);color:var(--onb);border-radius:20px;padding:18px;margin-bottom:14px}
+.top h1{margin:2px 0 0;font-size:32px}
+.tiles{display:flex;gap:8px;margin-top:14px}.tiles div{flex:1;background:rgba(255,255,255,.18);border-radius:12px;padding:8px 4px;font-size:13px;text-align:center;line-height:1.25}.tiles b{display:block;font-size:26px}
+.ring{position:relative;width:170px;height:170px;margin:6px auto 10px}.ring svg{transform:rotate(-90deg)}.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;font-variant-numeric:tabular-nums}
+.heat{display:grid;grid-auto-flow:column;grid-template-columns:repeat(14,1fr);gap:5px}.heat i{aspect-ratio:1;border-radius:6px;background:var(--line)}
+.heat i.o{background:var(--ok)}.heat i.l{background:var(--late)}.heat i.m{background:var(--miss)}.heat i.w{background:var(--wait)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main id="app" aria-live="polite"></main>
+<nav id="nav" aria-label="Sections"></nav>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const B=Date.now();
+let S={sched:[{id:1,name:'Morning pill',time:'08:00',born:B},{id:2,name:'Evening pill',time:'20:00',born:B}],doses:[],log:[],msgs:[],fired:{},ns:{},topic:'',pre:false,slots:10,voice:false,big:false,demo:true,care:true,phone:'',nid:3};
+try{Object.assign(S,JSON.parse(localStorage.getItem('medimind')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('medimind',JSON.stringify(S))}catch(e){}};
+let tab='today',hand=false,ntst='',tc=0,rpt='',bs=navigator.bluetooth?'Not connected':'Bluetooth needs Chrome on Android, opened over https.',dev,chr,buf='',ac,wk;
+const TABS=[['today','Today'],['history','History'],['insights','Insights'],['schedule','Schedule'],['dispenser','Dispenser']];
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const W=()=>S.demo?15000:900000;
+const t2=ts=>new Date(ts).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const dk=ts=>{const d=new Date(ts);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+const bucket=h=>h<12?'morning':h<17?'afternoon':'evening';
+const mmss=ms=>{ms=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(ms/60)).padStart(2,'0')+':'+String(ms%60).padStart(2,'0')};
+const dur=ms=>ms<90000?Math.round(ms/1000)+' sec':(ms/60000).toFixed(1)+' min';
+const LBL={ontime:'On time',late:'Late',missed:'Missed',waiting:'Waiting'};
+const chip=k=>`<span class="chip ${k}">${LBL[k]}</span>`;
+const waiting=()=>S.doses.find(d=>d.st==='waiting');
+const addLog=l=>{S.log.unshift({t:Date.now(),line:l});S.log=S.log.slice(0,60)};
+function nextDose(){const n=Date.now();let b=null;for(const s of S.sched){const[h,m]=s.time.split(':').map(Number),a=new Date();a.setHours(h,m,0,0);if(a<=n)a.setDate(a.getDate()+1);if(!b||a<b.at)b={name:s.name,time:s.time,at:a}}return b}
+function beep(){try{ac=ac||new AudioContext();[0,.4,.8].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=.2;o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.25)})}catch(e){}}
+function ping(t){try{if(S.voice&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}catch(e){}try{if(Notification.permission==='granted')new Notification('Medi Mind',{body:t,tag:'mm'+Date.now(),requireInteraction:true})}catch(e){}try{navigator.vibrate&&navigator.vibrate([400,200,400,200,800])}catch(e){}beep()}
+function msg(text,care,sent){S.msgs.unshift({t:Date.now(),text,care:!!care,sent:!care||!!sent});S.msgs=S.msgs.slice(0,100);ping(care&&!sent?'Caregiver alert is ready to send.':text)}
+async function wl(){try{const w=waiting();if(w&&!wk){wk=await navigator.wakeLock.request('screen');wk.addEventListener('release',()=>wk=null)}else if(!w&&wk){wk.release();wk=null}}catch(e){}}
+function flash(){hand=true;render();setTimeout(()=>{hand=false;render()},1600)}
+function release(name,at){if(waiting())return false;const nd=nextDose(),nm=name||(nd?nd.name:'Dose'),t=at||Date.now();S.doses.unshift({id:t,name:nm,sched:t,rel:t,taken:null,st:'waiting',ex:0,ap:0,rm:0});sched(t,nm,0);supply();msg('Time for your '+nm+'. It is ready in the tray.');return true}
+function finish(){const w=waiting();if(!w)return;unsched(w.rel,w.ex);w.taken=Date.now();w.st=(w.taken-w.rel-w.ex)<=W()?'ontime':'late'}
+function handle(l){l=l.trim();if(!l)return;addLog(l);if(l.startsWith('RELEASED'))release();else if(/^(TAKEN|CONFIRMED)/.test(l))finish();else if(/^(HAND_NEAR|BEAM_BROKEN)/.test(l)){const w=waiting();if(w)w.ap++;if(l[0]==='H')flash()}save();render()}
+function snooze(){const w=waiting();if(!w)return;const o=w.ex;w.ex+=W();w.rm=0;unsched(w.rel,o).then(()=>sched(w.rel,w.name,w.ex));save();render()}
+function due(){let ch=false;const n=Date.now();for(const s of S.sched){const[h,m]=s.time.split(':').map(Number),a=new Date();a.setHours(h,m,0,0);const k=dk(a)+'|'+s.id;if(n>=a&&!S.fired[k]&&a.getTime()>=s.born){S.fired[k]=1;if(release(s.name,a.getTime())){addLog('RELEASED,1');ch=true}}}return ch}
+function tick(){let ch=due();const n=Date.now(),w=W();for(const d of S.doses){if(d.st!=='waiting')continue;const e=n-d.rel-d.ex;
+if(d.rm<1&&e>w){d.rm=1;msg('Reminder: your '+d.name+' is still in the tray.');ch=true}
+if(d.rm<2&&e>1.5*w){d.rm=2;msg('Second reminder: please take your '+d.name+' now.');ch=true}
+if(e>2*w){d.st='missed';msg('Missed dose: '+d.name+' at '+t2(d.rel)+'.');if(S.care)msg('Medi Mind alert: '+d.name+' was not taken (due '+t2(d.rel)+').',1,S.ns[d.rel+':'+d.ex]);addLog('TIMEOUT,1');ch=true}}
+wl();if(++tc%60===0)backup();if(ch){save();render()}else live()}
+function cdText(d){const n=Date.now(),w=W();return d.rm<1?'Reminder in '+mmss(d.rel+d.ex+w-n):'Marked missed in '+mmss(d.rel+d.ex+2*w-n)}
+const NT='https://ntfy.sh/';
+const nt=(path,text,h)=>S.topic?fetch(NT+S.topic+(path?'/'+path:''),{method:'POST',body:text,headers:Object.assign({Title:'Medi Mind'},h)}).then(r=>r.ok).catch(()=>false):Promise.resolve(false);
+const ntDel=id=>S.topic?fetch(NT+S.topic+'/'+id,{method:'DELETE'}).catch(()=>0):Promise.resolve();
+function unsched(rel,ex){delete S.ns[rel+':'+ex];return Promise.all(['a','b','c'].map(p=>ntDel(p+rel+'x'+ex)))}
+async function sched(rel,name,ex){if(!S.topic||S.ns[rel+':'+ex])return;const w=W(),T=[[w,'a','Reminder: your '+name+' is still in the tray.','high'],[1.5*w,'b','Second reminder: please take your '+name+' now.','urgent']];if(S.care)T.push([2*w,'c','Medi Mind alert: '+name+' was not taken (due '+t2(rel)+').','urgent']);let ok=true;
+for(const[o,p,tx,pr]of T){const at=Math.floor((rel+ex+o)/1000);if(at*1000<Date.now()+11000)continue;ok=(await nt(p+rel+'x'+ex,tx,{Delay:String(at),Priority:pr,Tags:'pill'}))&&ok}
+if(ok)S.ns[rel+':'+ex]=1;save()}
+function slots(s){const[h,m]=s.time.split(':').map(Number),o=[];for(let i=0;i<4;i++){const a=new Date();a.setDate(a.getDate()+i);a.setHours(h,m,0,0);if(a>Date.now()&&a-Date.now()<70*36e5&&a.getTime()>=s.born)o.push(a.getTime())}return o}
+function backup(){if(!S.topic||!S.pre)return;for(const k in S.ns)if(+k.split(':')[0]<Date.now()-864e5)delete S.ns[k];S.sched.forEach(s=>slots(s).forEach(a=>sched(a,s.name,0)))}
+function mkTopic(){const a=new Uint8Array(12);crypto.getRandomValues(a);S.topic='medimind-'+[...a].map(x=>(x%36).toString(36)).join('');save();render()}
+async function testNt(){ntst='Sending…';render();const ok=await nt('','Test from Medi Mind. If you see this, alerts work.',{Priority:'high'});ntst=ok?'Test sent. Check your phone.':'Could not send. Check the topic name and your internet.';render()}
+function live(){const w=waiting(),e=$('#cd');if(!w||!e)return;e.textContent=cdText(w);const tot=2*W(),left=Math.max(0,w.rel+w.ex+tot-Date.now()),r=$('#rg'),t=$('#rt');if(t)t.textContent=mmss(left);if(r){r.setAttribute('stroke-dashoffset',440*(1-left/tot));r.setAttribute('stroke',w.rm>=2?'var(--miss)':w.rm>=1?'var(--late)':'var(--brand)')}}
+function supply(){S.slots=Math.max(0,S.slots-1);if(S.slots===2||S.slots===0){const t=S.slots?'Refill soon: only '+S.slots+' doses left in the dispenser.':'The dispenser is empty. Please refill it.';msg(t);nt('',t,{Priority:'high',Tags:'warning'})}}
+const gr=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
+function weekPct(){const f=S.doses.filter(d=>d.st!=='waiting'&&Date.now()-d.sched<6048e5);return f.length?Math.round(f.filter(d=>d.st==='ontime').length/f.length*100)+'%':'–'}
+function streak(){const by={};S.doses.filter(d=>d.st!=='waiting').forEach(d=>(by[dk(d.sched)]=by[dk(d.sched)]||[]).push(d));let n=0;for(let i=0;i<60;i++){const d=new Date();d.setDate(d.getDate()-i);const a=by[dk(d)];if(!a){if(i)break;continue}if(a.every(x=>x.st==='ontime'))n++;else break}return n}
+function heat(){const R=Math.max(1,S.sched.length),days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);days.push(S.doses.filter(x=>dk(x.sched)===dk(d)).sort((a,b)=>a.sched-b.sched))}
+return `<div class="heat" style="grid-template-rows:repeat(${R},1fr)" role="img" aria-label="Last 14 days, one square per dose">`+days.map(a=>Array.from({length:R},(_,j)=>`<i class="${a[j]?{ontime:'o',late:'l',missed:'m',waiting:'w'}[a[j].st]:''}"></i>`).join('')).join('')+'</div>'}
+function disc(){const u=10-S.slots,c=[];for(let i=0;i<10;i++){const a=i*Math.PI/5,x=(80+58*Math.sin(a)).toFixed(1),y=(80-58*Math.cos(a)).toFixed(1);c.push(`<circle cx="${x}" cy="${y}" r="12" ${i>=u?'fill="var(--brand)"':'fill="none" stroke="var(--line)" stroke-width="3"'}/>`)}
+return `<svg viewBox="0 0 160 160" width="190" style="display:block;margin:0 auto" role="img" aria-label="${S.slots} of 10 slots still hold a dose"><g style="transform:rotate(${-u*36}deg);transform-origin:80px 80px"><circle cx="80" cy="80" r="76" fill="none" stroke="var(--line)" stroke-width="2"/>${c.join('')}<circle cx="80" cy="80" r="14" fill="var(--ink)"/></g><path d="M72 2h16l-8 11z" fill="var(--miss)"/></svg>`}
+function report(){const s=stats(),t='Medi Mind adherence report, '+new Date().toLocaleDateString()+'\nDoses: '+s.n+' | on time: '+s.ok+' | late: '+s.late+' | missed: '+s.miss+'\nOn-time rate: '+(s.n?Math.round(s.ok/s.n*100):0)+'%\nAverage pickup delay: '+dur(s.avg)+'\nCurrent streak: '+streak()+' days\nPrototype data, not medical advice.';
+(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{rpt='Copied. Paste it into a message or email.\n\n'+t;render()},()=>{rpt=t;render()})}
+const pend=()=>S.msgs.filter(m=>m.care&&!m.sent);
+function sendCare(how){const p=pend(),ph=S.phone.replace(/[^\d+]/g,'');if(!p.length)return;if(!ph){go('schedule');return}const tx=encodeURIComponent(p.map(m=>m.text).join('\n'));location.href=how==='wa'?'https://wa.me/'+ph.replace('+','')+'?text='+tx:'sms:'+ph+'?body='+tx}
+function markSent(){pend().forEach(m=>m.sent=true);save();render()}
+const banner=()=>{const p=pend();return p.length?`<div class="card alert" role="alert"><p><b>${p.length} caregiver alert${p.length>1?'s':''} not sent yet.</b></p><button class="btn p" onclick="sendCare('sms')">Send by SMS</button><button class="btn" onclick="sendCare('wa')">Send by WhatsApp</button><button class="btn" onclick="markSent()">I sent it</button></div>`:''};
+async function ble(){if(!navigator.bluetooth)return;try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xFFE0]});dev.addEventListener('gattserverdisconnected',lost);await link()}catch(e){bs='Not connected: '+e.message;render()}}
+async function link(){const sv=await dev.gatt.connect(),s=await sv.getPrimaryService(0xFFE0);chr=await s.getCharacteristic(0xFFE1);await chr.startNotifications();chr.addEventListener('characteristicvaluechanged',e=>{buf+=new TextDecoder().decode(e.target.value);const p=buf.split('\n');buf=p.pop();p.forEach(handle)});bs='Connected to '+(dev.name||'dispenser');render()}
+function lost(){bs='Disconnected. Reconnecting…';msg('The dispenser lost its Bluetooth connection.');nt('','The dispenser lost its Bluetooth connection.',{Priority:'high'});save();render();retry(1)}
+async function retry(n){try{await link();msg('Dispenser reconnected.');save()}catch(e){if(n<30)setTimeout(()=>retry(n+1),Math.min(30000,2000*n));else{bs='Disconnected. Tap Connect.';render()}}}
+function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function sample(){const r=rnd(7),out=[];for(let i=14;i>=1;i--){for(const s of S.sched){const[h,m]=s.time.split(':').map(Number),d=new Date();d.setDate(d.getDate()-i);d.setHours(h,m,0,0);const wd=d.getDay(),ev=h>=17,x=r();let st='ontime',delay=(1+r()*8)*60000;
+if(ev&&wd===5&&x<.75)st='missed';else if(ev&&(wd===5||wd===6||wd===0)&&x<.6){st='late';delay=(18+r()*20)*60000}else if(x<.06){st='late';delay=(16+r()*10)*60000}
+out.push({id:d.getTime(),name:s.name,sched:d.getTime(),rel:d.getTime(),taken:st==='missed'?null:d.getTime()+delay,st,ex:0,ap:r()<.15?1:0,rm:st==='ontime'?0:2,s:1})}}
+S.doses=S.doses.filter(d=>!d.s).concat(out).sort((a,b)=>b.sched-a.sched);save();render()}
+function clearAll(){S.doses=[];S.log=[];S.msgs=[];save();render()}
+function addSched(){const n=$('#sn').value.trim(),t=$('#st').value;if(!n||!t)return;S.sched.push({id:S.nid++,name:n,time:t,born:Date.now()});S.sched.sort((a,b)=>a.time.localeCompare(b.time));save();render()}
+function delSched(id){const s0=S.sched.find(s=>s.id===id);if(s0)slots(s0).forEach(a=>unsched(a,0));S.sched=S.sched.filter(s=>s.id!==id);save();render()}
+function setOpt(k,v){S[k]=v;save();render()}
+function askNotif(){beep();try{Notification.requestPermission().then(render)}catch(e){render()}}
+function go(t){tab=t;render();window.scrollTo(0,0)}
+function stats(){const f=S.doses.filter(d=>d.st!=='waiting'),c=k=>f.filter(d=>d.st===k).length,tk=f.filter(d=>d.taken),g={};
+const avg=tk.length?tk.reduce((a,d)=>a+(d.taken-d.rel),0)/tk.length:0;
+f.forEach(d=>{const dt=new Date(d.sched),k=dt.getDay()+'|'+bucket(dt.getHours()),o=g[k]||(g[k]={n:0,bad:0,wd:dt.getDay(),b:bucket(dt.getHours())});o.n++;if(d.st!=='ontime')o.bad++});
+const wd=[0,1,2,3,4,5,6].map(i=>{const x=f.filter(d=>new Date(d.sched).getDay()===i);return{n:x.length,p:x.length?x.filter(d=>d.st==='ontime').length/x.length:0}});
+return{n:f.length,ok:c('ontime'),late:c('late'),miss:c('missed'),avg,g,wd,hes:f.filter(d=>d.ap>0).length}}
+const msgList=n=>(S.msgs.slice(0,n).map(m=>`<div class="msg">${esc(m.text)}${m.care?(m.sent?' <span class="chip ontime">Sent</span>':' <span class="chip missed">Not sent</span>'):''}<br><span class="mute">${t2(m.t)}</span></div>`).join('')||'<p class="mute">No messages yet.</p>');
+function vToday(){const w=waiting(),nd=nextDose(),td=S.doses.filter(d=>dk(d.sched)===dk(Date.now()));
+const hero=w?`<div class="card hero"><p class="mute">Pill is in the tray</p><div class="big">${esc(w.name)}</div><div class="ring"><svg width="170" height="170" viewBox="0 0 170 170" aria-hidden="true"><circle cx="85" cy="85" r="70" fill="none" stroke="var(--line)" stroke-width="12"/><circle id="rg" cx="85" cy="85" r="70" fill="none" stroke="var(--brand)" stroke-width="12" stroke-linecap="round" stroke-dasharray="440" stroke-dashoffset="0"/></svg><b id="rt"></b></div><p>${chip('waiting')} <span id="cd">${cdText(w)}</span></p><button class="btn p" onclick="handle('CONFIRMED_IN_APP')">I took it</button><button class="btn" onclick="snooze()">Snooze</button></div>`:`<div class="card hero"><p class="mute">Next dose</p><div class="big">${nd?esc(nd.name):'No doses set'}</div><p>${nd?(nd.at.getDate()!==new Date().getDate()?'Tomorrow':'Today')+' at '+nd.time:'Add one in Schedule.'}</p></div>`;
+return `<div class="top"><p style="margin:0;opacity:.85">${new Date().toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'})}</p><h1>${gr()}</h1><div class="tiles"><div><b>${streak()}</b>day streak</div><div><b>${weekPct()}</b>on time, 7 days</div><div><b>${S.slots}</b>doses left</div></div></div>${banner()}${hero}
+<h2>Today’s doses</h2><div class="card">${td.length?td.map(d=>`<div class="row"><span>${esc(d.name)}<br><span class="mute">Released ${t2(d.rel)}${d.taken?' · taken '+t2(d.taken):''}</span></span>${chip(d.st)}</div>`).join(''):'<p class="mute">Nothing released yet.</p>'}</div>
+<h2>Messages</h2><div class="card">${msgList(3)}</div>`}
+function vHistory(){if(!S.doses.length)return `<h1>History</h1>${banner()}<div class="card"><p>No doses yet. Release one from the Dispenser tab, or load a sample fortnight.</p><button class="btn p" onclick="sample()">Load sample fortnight</button></div>`;
+const days={};S.doses.forEach(d=>(days[dk(d.sched)]||(days[dk(d.sched)]=[])).push(d));
+return `<h1>History</h1>${banner()}`+Object.values(days).map(a=>`<h2>${new Date(a[0].sched).toLocaleDateString([],{weekday:'long',day:'numeric',month:'short'})}</h2><div class="card">${a.map(d=>`<div class="row"><span>${esc(d.name)}<br><span class="mute">${t2(d.rel)}${d.taken?' → '+t2(d.taken):''}</span></span>${chip(d.st)}</div>`).join('')}</div>`).join('')}
+function vInsights(){const s=stats();if(s.n<4)return `<h1>Insights</h1>${banner()}<div class="card"><p>The app needs at least 4 finished doses to read a pattern.</p><button class="btn p" onclick="sample()">Load sample fortnight</button></div>`;
+const worst=Object.values(s.g).filter(o=>o.n>=3).sort((a,b)=>b.bad/b.n-a.bad/a.n||b.n-a.n)[0],nd=nextDose(),o=nd&&s.g[nd.at.getDay()+'|'+bucket(nd.at.getHours())];
+return `<h1>Insights</h1><p class="mute">Patterns read from the dispenser’s sensor events. Not medical advice.</p>${banner()}
+<div class="card"><div class="big">${Math.round(s.ok/s.n*100)}% on time</div><p>${s.n} doses: ${s.ok} on time, ${s.late} late, ${s.miss} missed.</p><p>Average time to pick up the pill: <b>${dur(s.avg)}</b>.</p>${s.hes?`<p>${s.hes} doses had a hand near the tray before the pill was taken.</p>`:''}</div>
+<h2>Patterns</h2><div class="card">${worst&&worst.bad/worst.n>=.5?`<p><b>Hardest slot:</b> ${worst.b} doses on ${DAYS[worst.wd]}s. ${worst.bad} of ${worst.n} were late or missed.</p>`:'<p>No slot stands out. Doses are steady across the week.</p>'}
+${o&&o.n>=3?`<p><b>Next dose (${esc(nd.name)}):</b> ${o.bad/o.n>=.5?`${o.bad} of ${o.n} similar doses were late or missed. Keep the phone close.`:`${o.bad} of ${o.n} similar doses were late or missed. Low risk.`}</p>`:''}</div>
+<h2>Last 14 days</h2><div class="card">${heat()}<p class="mute" style="margin:8px 0 0">Green on time, amber late, red missed. Oldest on the left.</p></div>
+<h2>Share with your doctor</h2><div class="card"><button class="btn p" onclick="report()">Copy adherence report</button><p class="mute" style="margin:8px 0 0;white-space:pre-line">${esc(rpt)}</p></div>
+<h2>On time by weekday</h2><div class="card"><div class="bars" role="img" aria-label="Share of doses taken on time for each weekday">${s.wd.map((w,i)=>`<div><i style="height:${Math.round(w.p*100)}px"></i>${DAYS[i].slice(0,3)}<br>${w.n?Math.round(w.p*100)+'%':'–'}</div>`).join('')}</div></div>`}
+function vSchedule(){const nt=typeof Notification!=='undefined'&&Notification.permission==='granted';
+return `<h1>Schedule</h1>${banner()}<div class="card">${S.sched.map(s=>`<div class="row"><span><b>${esc(s.time)}</b> ${esc(s.name)}</span><button class="btn sm" onclick="delSched(${s.id})" aria-label="Remove ${esc(s.name)}">Remove</button></div>`).join('')||'<p class="mute">No doses yet.</p>'}</div>
+<h2>Add a dose</h2><div class="card"><label for="sn">Name</label><input id="sn" type="text" placeholder="Afternoon pill"><label for="st" style="display:block;margin-top:10px">Time</label><input id="st" type="time" value="13:00"><button class="btn p" onclick="addSched()">Add dose</button></div>
+<h2>Phone alerts (ntfy)</h2><div class="card"><p class="mute">Install the ntfy app on your phone and your caregiver’s phone, then subscribe to this topic name in both.</p><label for="tp">Topic name</label><input id="tp" type="text" autocapitalize="off" autocomplete="off" value="${esc(S.topic)}" onchange="S.topic=this.value.trim();save();render()"><button class="btn" onclick="mkTopic()">Create a random topic</button><button class="btn p" onclick="testNt()" ${S.topic?'':'disabled'}>Send test alert</button><p class="mute" style="margin-top:8px">${esc(ntst)}</p>
+<label class="chk"><input type="checkbox" ${S.pre?'checked':''} onchange="setOpt('pre',this.checked);backup()">Backup alerts for the next 3 days, even if this page is closed</label><p class="mute">With backup on, alerts arrive without the page open, but a pill taken while the page is closed cannot cancel them, so you may get a false missed-dose alert.</p></div>
+<h2>Alerts</h2><div class="card"><label class="chk"><input type="checkbox" ${S.care?'checked':''} onchange="setOpt('care',this.checked)">Alert my caregiver after a missed dose</label>
+<label for="ph" style="display:block;margin-top:6px">Caregiver phone number</label><input id="ph" type="tel" inputmode="tel" placeholder="+20 100 000 0000" value="${esc(S.phone)}" onchange="S.phone=this.value;save()">
+<label class="chk"><input type="checkbox" ${S.demo?'checked':''} onchange="setOpt('demo',this.checked)">Demo timing (15 seconds instead of 15 minutes)</label>
+<label class="chk"><input type="checkbox" ${S.voice?'checked':''} onchange="setOpt('voice',this.checked)">Speak reminders out loud</label>
+<label class="chk"><input type="checkbox" ${S.big?'checked':''} onchange="setOpt('big',this.checked)">Larger text</label>
+<button class="btn" onclick="askNotif()">${nt?'Phone notifications are on. Test sound':'Turn on notifications and sound'}</button></div>`}
+function vDispenser(){const w=waiting();
+const svg=`<svg viewBox="0 0 320 130" width="100%" role="img" aria-label="Pill tray with infrared beam ${hand?'broken by a hand':'clear'}"><rect x="10" y="70" width="300" height="46" rx="10" fill="none" stroke="var(--ink)" stroke-width="3"/><rect x="14" y="40" width="14" height="30" fill="var(--brand)"/><rect x="292" y="40" width="14" height="30" fill="var(--brand)"/><line x1="28" y1="55" x2="292" y2="55" stroke="${hand?'var(--miss)':'var(--ok)'}" stroke-width="4" stroke-dasharray="${hand?'4 8':'0'}"/>${w?'<circle cx="160" cy="94" r="14" fill="var(--wait)"/>':''}${hand?'<rect x="130" y="8" width="60" height="62" rx="14" fill="var(--late)" opacity=".85"/>':''}<text x="20" y="32" font-size="13" fill="var(--mute)">IR emitter</text><text x="236" y="32" font-size="13" fill="var(--mute)">IR receiver</text></svg>`;
+return `<h1>Dispenser</h1>${banner()}<div class="card"><p><b>Bluetooth:</b> ${esc(bs)}</p><button class="btn p" onclick="ble()" ${navigator.bluetooth?'':'disabled'}>Connect dispenser</button></div>
+<h2>Supply</h2><div class="card">${disc()}<p style="text-align:center;margin:6px 0 0"><b>${S.slots}</b> of 10 doses left</p><button class="btn" onclick="S.slots=10;save();render()">I refilled the dispenser</button></div>
+<h2>Simulator</h2><div class="card">${svg}<button class="btn p" onclick="handle('RELEASED,1')" ${w?'disabled':''}>Release pill</button><button class="btn" onclick="handle(waiting()?'TAKEN,1':'BEAM_BROKEN,0')">Hand takes the pill</button><button class="btn" onclick="handle('HAND_NEAR,1')">Hand reaches in, leaves the pill</button></div>
+<h2>Sensor lines</h2><div class="term" tabindex="0" aria-label="Sensor log">${S.log.map(l=>t2(l.t)+'  '+esc(l.line)).join('<br>')||'Waiting for events…'}</div>
+<h2>Test data</h2><div class="card"><button class="btn" onclick="sample()">Load sample fortnight</button><button class="btn" onclick="clearAll()">Clear all data</button></div>
+<h2>Messages</h2><div class="card">${msgList(30)}</div>`}
+function render(){const a=document.activeElement;if(a&&a.tagName==='INPUT'&&a.type!=='checkbox'&&tab==='schedule')return;
+$('#app').innerHTML={today:vToday,history:vHistory,insights:vInsights,schedule:vSchedule,dispenser:vDispenser}[tab]();
+$('#nav').innerHTML=TABS.map(t=>`<button onclick="go('${t[0]}')" ${t[0]===tab?'aria-current="page"':''}>${t[1]}</button>`).join('');
+document.title=(waiting()?'⏰ ':pend().length?'⚠ ':'')+'Medi Mind';live();document.documentElement.classList.toggle('lg',S.big)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});window.addEventListener('focus',tick);
+tick();render();backup();setInterval(tick,1000);
+</script>
+</body>
+</html>
