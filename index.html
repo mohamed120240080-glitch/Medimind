@@ -52,11 +52,11 @@ html.lg body{font-size:21px}
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const B=Date.now();
-let S={sched:[{id:1,name:'Morning pill',time:'08:00',born:B},{id:2,name:'Evening pill',time:'20:00',born:B}],doses:[],log:[],msgs:[],fired:{},ns:{},topic:'',pre:false,slots:15,voice:false,big:false,demo:true,care:true,phone:'',nid:3};
+let S={sched:[{id:1,name:'Morning pill',time:'08:00',born:B},{id:2,name:'Evening pill',time:'20:00',born:B}],doses:[],log:[],msgs:[],fired:{},cmb:'',cam:'http://localhost:8765',slots:15,voice:false,big:false,demo:true,care:true,phone:'',nid:3};
 try{Object.assign(S,JSON.parse(localStorage.getItem('medimind')||'{}'))}catch(e){}
 if(S.v!==2){S.v=2;S.slots=15}
 const save=()=>{try{localStorage.setItem('medimind',JSON.stringify(S))}catch(e){}};
-let tab='today',hand=false,ntst='',tc=0,rpt='',bs=navigator.bluetooth?'Not connected':'Bluetooth needs Chrome on Android, opened over https.',dev,chr,buf='',ac,wk,es;
+let tab='today',hand=false,tc=0,rpt='',bs=navigator.bluetooth?'Not connected':'Bluetooth needs Chrome on Android, opened over https.',dev,chr,buf='',ac,wk;
 const TABS=[['today','Today'],['history','History'],['insights','Insights'],['schedule','Schedule'],['dispenser','Dispenser']];
 const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const W=()=>S.demo?15000:900000;
@@ -71,38 +71,33 @@ const waiting=()=>S.doses.find(d=>d.st==='waiting');
 const addLog=l=>{S.log.unshift({t:Date.now(),line:l});S.log=S.log.slice(0,60)};
 function nextDose(){const n=Date.now();let b=null;for(const s of S.sched){const[h,m]=s.time.split(':').map(Number),a=new Date();a.setHours(h,m,0,0);if(a<=n)a.setDate(a.getDate()+1);if(!b||a<b.at)b={name:s.name,time:s.time,at:a}}return b}
 function beep(){try{ac=ac||new AudioContext();[0,.4,.8].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=.2;o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.25)})}catch(e){}}
-function ping(t){try{if(S.voice&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}catch(e){}try{if(Notification.permission==='granted')new Notification('Medi Mind',{body:t,tag:'mm'+Date.now(),requireInteraction:true})}catch(e){}try{navigator.vibrate&&navigator.vibrate([400,200,400,200,800])}catch(e){}beep()}
-function msg(text,care,sent){S.msgs.unshift({t:Date.now(),text,care:!!care,sent:!care||!!sent});S.msgs=S.msgs.slice(0,100);ping(care&&!sent?'Caregiver alert is ready to send.':text)}
+let swr;
+function ping(t,act){try{if(S.voice&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t))}}catch(e){}
+try{if(typeof Notification!=='undefined'&&Notification.permission==='granted'){const o={body:t,tag:'mm',renotify:true,requireInteraction:true,vibrate:[400,200,400,200,800]};if(act)o.actions=[{action:'taken',title:'I took it'}];if(swr)swr.showNotification('Medi Mind',o);else new Notification('Medi Mind',{body:t,tag:'mm',requireInteraction:true})}}catch(e){}
+try{navigator.vibrate&&navigator.vibrate([400,200,400,200,800])}catch(e){}beep()}
+function msg(text,care,sent){S.msgs.unshift({t:Date.now(),text,care:!!care,sent:!care||!!sent});S.msgs=S.msgs.slice(0,100);ping(care&&!sent?'Caregiver alert is ready to send.':text,/^Time for your dosage/.test(text))}
 async function wl(){try{const w=waiting();if(w&&!wk){wk=await navigator.wakeLock.request('screen');wk.addEventListener('release',()=>wk=null)}else if(!w&&wk){wk.release();wk=null}}catch(e){}}
-function release(name,at){if(waiting())return false;const nd=nextDose(),nm=name||(nd?nd.name:'Dose'),t=at||Date.now();S.doses.unshift({id:t,name:nm,sched:t,rel:t,taken:null,st:'waiting',ex:0,ap:0,rm:0});sched(t,nm,0);supply();{const tx='Time for your dosage: '+nm+'. The pill is in the tray.';cnote(tx);msg(tx)}return true}
-function finish(by){const w=waiting();if(!w)return;unsched(w.rel,w.ex);w.taken=Date.now();w.by=by;{const tx='Pill taken: '+w.name+' at '+t2(w.taken)+(by==='camera'?' (hand at mouth detected)':'')+'.';cnote(tx);msg(tx)}w.st=(w.taken-w.rel-w.ex)<=W()?'ontime':'late'}
+function release(name,at){if(waiting())return false;const nd=nextDose(),nm=name||(nd?nd.name:'Dose'),t=at||Date.now();S.doses.unshift({id:t,name:nm,sched:t,rel:t,taken:null,st:'waiting',ex:0,ap:0,rm:0});supply();{const tx='Time for your dosage: '+nm+'. The pill is in the tray.';cnote(tx);msg(tx)}return true}
+function finish(by){const w=waiting();if(!w)return;w.taken=Date.now();w.by=by;{const tx='Pill taken: '+w.name+' at '+t2(w.taken)+(by==='camera'?' (hand at mouth detected)':'')+'.';cnote(tx);msg(tx)}w.st=(w.taken-w.rel-w.ex)<=W()?'ontime':'late'}
 function handle(l){l=l.trim();if(!l)return;addLog(l);if(/^(MOTOR|RELEASED)/.test(l))release();else if(/^(TAKEN|CONFIRMED|BUTTON|HAND_MOUTH|MOUTH)/.test(l))finish(/^(HAND|MOUTH)/.test(l)?'camera':/^CONF/.test(l)?'app':'button');save();render()}
-function snooze(){const w=waiting();if(!w)return;const o=w.ex;w.ex+=W();w.rm=0;unsched(w.rel,o).then(()=>sched(w.rel,w.name,w.ex));save();render()}
+function snooze(){const w=waiting();if(!w)return;w.ex+=W();w.rm=0;save();render()}
 function due(){if(dev&&dev.gatt&&dev.gatt.connected)return false;let ch=false;const n=Date.now();for(const s of S.sched){const[h,m]=s.time.split(':').map(Number),a=new Date();a.setHours(h,m,0,0);const k=dk(a)+'|'+s.id;if(n>=a&&!S.fired[k]&&a.getTime()>=s.born){S.fired[k]=1;if(release(s.name,a.getTime())){addLog('MOTOR,1');ch=true}}}return ch}
-function listen(){if(es&&es.u!==S.topic){es.close();es=null}if(!S.topic||es||!window.EventSource)return;es=new EventSource(NT+S.topic+'-in/sse');es.u=S.topic;es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='message')handle(m.message)}catch(x){}}}
-function tick(){listen();let ch=due();const n=Date.now(),w=W();for(const d of S.doses){if(d.st!=='waiting')continue;const e=n-d.rel-d.ex;
-if(d.rm<1&&e>w){d.rm=1;{const t='Reminder: your '+d.name+' is still in the tray.';msg(t);push(t,'high')}ch=true}
-if(d.rm<2&&e>1.5*w){d.rm=2;{const t='Second reminder: please take your '+d.name+' now.';msg(t);push(t,'urgent')}ch=true}
-if(e>2*w){d.st='missed';msg('Missed dose: '+d.name+' at '+t2(d.rel)+'.');if(S.care){const ct='Medi Mind alert: '+d.name+' was not taken (due '+t2(d.rel)+').';(S.pre&&S.ns[d.rel+':'+d.ex]?Promise.resolve(true):nt('',ct,{Priority:'urgent',Tags:'pill'})).then(ok=>{msg(ct,1,ok);save();render()})}addLog('TIMEOUT,1');ch=true}}
-wl();if(++tc%60===0)backup();if(ch){save();render()}else live()}
+let camId=null,camSt='';
+async function camGet(){const r=await fetch(S.cam.replace(/\/$/,'')+'/latest');return r.json()}
+async function pollCam(){if(!S.cam)return;try{const j=await camGet();if(camId===null)camId=j.id;else if(j.id!==camId){camId=j.id;handle(j.text)}}catch(e){}}
+async function testCam(){camSt='Checking…';render();try{const j=await camGet();camId=j.id;camSt='Connected to the camera program.'}catch(e){camSt='Could not reach the camera program. Check that it is running and the address is right.'}render()}
+function tick(){let ch=due();const n=Date.now(),w=W();for(const d of S.doses){if(d.st!=='waiting')continue;const e=n-d.rel-d.ex;
+if(d.rm<1&&e>w){d.rm=1;{const t='Reminder: your '+d.name+' is still in the tray.';msg(t)}ch=true}
+if(d.rm<2&&e>1.5*w){d.rm=2;{const t='Second reminder: please take your '+d.name+' now.';msg(t)}ch=true}
+if(e>2*w){d.st='missed';msg('Missed dose: '+d.name+' at '+t2(d.rel)+'.');if(S.care){const ct='Medi Mind alert: '+d.name+' was not taken (due '+t2(d.rel)+').';cmb(ct).then(ok=>{msg(ct,1,ok);save();render()})}addLog('TIMEOUT,1');ch=true}}
+wl();if(ch){save();render()}else live()}
 function cdText(d){const n=Date.now(),w=W();return d.rm<1?'Reminder in '+mmss(d.rel+d.ex+w-n):'Marked missed in '+mmss(d.rel+d.ex+2*w-n)}
-const NT='https://ntfy.sh/';
-async function cnote(text){if(!S.care)return;const ok=await nt('',text,{Tags:'pill'});if(!ok){msg(text,1,false);save();render()}}
-let ntErr='';
-const nt=(path,text,h)=>{if(!S.topic)return Promise.resolve(false);const q=new URLSearchParams(Object.assign({title:'Medi Mind'},Object.fromEntries(Object.entries(h||{}).map(([k,v])=>[k.toLowerCase(),v]))));
-return fetch(NT+S.topic+(path?'/'+path:'')+'?'+q,{method:'POST',body:text,mode:'no-cors'}).then(()=>true).catch(e=>{ntErr=e.message;return false})};
-const push=(t,p)=>{if(!S.pre)nt('',t,{Priority:p,Tags:'pill'})};
-const ntDel=id=>S.topic?fetch(NT+S.topic+'/'+id,{method:'DELETE'}).catch(()=>0):Promise.resolve();
-function unsched(rel,ex){delete S.ns[rel+':'+ex];return Promise.all(['a','b','c'].map(p=>ntDel(p+rel+'x'+ex)))}
-async function sched(rel,name,ex){if(!S.topic||!S.pre||S.ns[rel+':'+ex])return;const w=W(),T=[[w,'a','Reminder: your '+name+' is still in the tray.','high'],[1.5*w,'b','Second reminder: please take your '+name+' now.','urgent']];if(S.care)T.push([2*w,'c','Medi Mind alert: '+name+' was not taken (due '+t2(rel)+').','urgent']);let ok=true;
-for(const[o,p,tx,pr]of T){const at=Math.floor((rel+ex+o)/1000);if(at*1000<Date.now()+11000)continue;ok=(await nt(p+rel+'x'+ex,tx,{Delay:String(at),Priority:pr,Tags:'pill'}))&&ok}
-if(ok)S.ns[rel+':'+ex]=1;save()}
-function slots(s){const[h,m]=s.time.split(':').map(Number),o=[];for(let i=0;i<4;i++){const a=new Date();a.setDate(a.getDate()+i);a.setHours(h,m,0,0);if(a>Date.now()&&a-Date.now()<70*36e5&&a.getTime()>=s.born)o.push(a.getTime())}return o}
-function backup(){if(!S.topic||!S.pre)return;for(const k in S.ns)if(+k.split(':')[0]<Date.now()-864e5)delete S.ns[k];S.sched.forEach(s=>slots(s).forEach(a=>sched(a,s.name,0)))}
-function mkTopic(){const a=new Uint8Array(12);crypto.getRandomValues(a);S.topic='medimind-'+[...a].map(x=>(x%36).toString(36)).join('');save();render()}
-async function testNt(){ntErr='';ntst='Sending…';render();const ok=await nt('','Test from Medi Mind. If you see this, alerts work.',{Priority:'high'});ntst=ok?'Sent. Check your phone. (On this network the app cannot read ntfy’s reply, so it cannot confirm delivery.)':'Could not send: '+(ntErr||'unknown error')+'. ntfy.sh may be blocked on this network.';render()}
+function cmb(text){const ph=S.phone.replace(/[^\d+]/g,'');if(!ph||!S.cmb)return Promise.resolve(false);return fetch('https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent(ph)+'&text='+encodeURIComponent(text)+'&apikey='+encodeURIComponent(S.cmb),{mode:'no-cors'}).then(()=>true).catch(()=>false)}
+async function testCmb(){cmbSt='Sending…';render();const ok=await cmb('Test from Medi Mind. If you see this, WhatsApp alerts work.');cmbSt=ok?'Sent. Check WhatsApp on the caregiver’s phone. It can take a minute.':'Could not send. Enter the caregiver number and the key, and check you are online.';render()}
+async function cnote(text){if(!S.care)return;const ok=await cmb(text);if(!ok){msg(text,1,false);save();render()}}
+let cmbSt='';
 function live(){const w=waiting(),e=$('#cd');if(!w||!e)return;e.textContent=cdText(w);const tot=2*W(),left=Math.max(0,w.rel+w.ex+tot-Date.now()),r=$('#rg'),t=$('#rt');if(t)t.textContent=mmss(left);if(r){r.setAttribute('stroke-dashoffset',440*(1-left/tot));r.setAttribute('stroke',w.rm>=2?'var(--miss)':w.rm>=1?'var(--late)':'var(--brand)')}}
-function supply(){S.slots=Math.max(0,S.slots-1);if(S.slots===2||S.slots===0){const t=S.slots?'Refill soon: only '+S.slots+' doses left in the dispenser.':'The dispenser is empty. Please refill it.';msg(t);nt('',t,{Priority:'high',Tags:'warning'})}}
+function supply(){S.slots=Math.max(0,S.slots-1);if(S.slots===2||S.slots===0){const t=S.slots?'Refill soon: only '+S.slots+' doses left in the dispenser.':'The dispenser is empty. Please refill it.';msg(t);cnote(t)}}
 const gr=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
 function weekPct(){const f=S.doses.filter(d=>d.st!=='waiting'&&Date.now()-d.sched<6048e5);return f.length?Math.round(f.filter(d=>d.st==='ontime').length/f.length*100)+'%':'–'}
 function streak(){const by={};S.doses.filter(d=>d.st!=='waiting').forEach(d=>(by[dk(d.sched)]=by[dk(d.sched)]||[]).push(d));let n=0;for(let i=0;i<60;i++){const d=new Date();d.setDate(d.getDate()-i);const a=by[dk(d)];if(!a){if(i)break;continue}if(a.every(x=>x.st==='ontime'))n++;else break}return n}
@@ -118,7 +113,7 @@ function markSent(){pend().forEach(m=>m.sent=true);save();render()}
 const banner=()=>{const p=pend();return p.length?`<div class="card alert" role="alert"><p><b>${p.length} caregiver alert${p.length>1?'s':''} not sent yet.</b></p><button class="btn p" onclick="sendCare('sms')">Send by SMS</button><button class="btn" onclick="sendCare('wa')">Send by WhatsApp</button><button class="btn" onclick="markSent()">I sent it</button></div>`:''};
 async function ble(){if(!navigator.bluetooth)return;try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[0xFFE0]});dev.addEventListener('gattserverdisconnected',lost);await link()}catch(e){bs='Not connected: '+e.message;render()}}
 async function link(){const sv=await dev.gatt.connect(),s=await sv.getPrimaryService(0xFFE0);chr=await s.getCharacteristic(0xFFE1);await chr.startNotifications();chr.addEventListener('characteristicvaluechanged',e=>{buf+=new TextDecoder().decode(e.target.value);const p=buf.split('\n');buf=p.pop();p.forEach(handle)});bs='Connected to '+(dev.name||'dispenser');render()}
-function lost(){bs='Disconnected. Reconnecting…';msg('The dispenser lost its Bluetooth connection.');nt('','The dispenser lost its Bluetooth connection.',{Priority:'high'});save();render();retry(1)}
+function lost(){bs='Disconnected. Reconnecting…';msg('The dispenser lost its Bluetooth connection.');cnote('The dispenser lost its Bluetooth connection.');save();render();retry(1)}
 async function retry(n){try{await link();msg('Dispenser reconnected.');save()}catch(e){if(n<30)setTimeout(()=>retry(n+1),Math.min(30000,2000*n));else{bs='Disconnected. Tap Connect.';render()}}}
 function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function sample(){const r=rnd(7),out=[];for(let i=14;i>=1;i--){for(const s of S.sched){const[h,m]=s.time.split(':').map(Number),d=new Date();d.setDate(d.getDate()-i);d.setHours(h,m,0,0);const wd=d.getDay(),ev=h>=17,x=r();let st='ontime',delay=(1+r()*8)*60000;
@@ -127,7 +122,7 @@ out.push({id:d.getTime(),name:s.name,sched:d.getTime(),rel:d.getTime(),taken:st=
 S.doses=S.doses.filter(d=>!d.s).concat(out).sort((a,b)=>b.sched-a.sched);save();render()}
 function clearAll(){S.doses=[];S.log=[];S.msgs=[];save();render()}
 function addSched(){const n=$('#sn').value.trim(),t=$('#st').value;if(!n||!t)return;S.sched.push({id:S.nid++,name:n,time:t,born:Date.now()});S.sched.sort((a,b)=>a.time.localeCompare(b.time));save();render()}
-function delSched(id){const s0=S.sched.find(s=>s.id===id);if(s0)slots(s0).forEach(a=>unsched(a,0));S.sched=S.sched.filter(s=>s.id!==id);save();render()}
+function delSched(id){S.sched=S.sched.filter(s=>s.id!==id);save();render()}
 function setOpt(k,v){S[k]=v;save();render()}
 function askNotif(){beep();try{Notification.requestPermission().then(render)}catch(e){render()}}
 function go(t){tab=t;render();window.scrollTo(0,0)}
@@ -157,8 +152,8 @@ ${o&&o.n>=3?`<p><b>Next dose (${esc(nd.name)}):</b> ${o.bad/o.n>=.5?`${o.bad} of
 function vSchedule(){const nt=typeof Notification!=='undefined'&&Notification.permission==='granted';
 return `<h1>Schedule</h1>${banner()}<div class="card">${S.sched.map(s=>`<div class="row"><span><b>${esc(s.time)}</b> ${esc(s.name)}</span><button class="btn sm" onclick="delSched(${s.id})" aria-label="Remove ${esc(s.name)}">Remove</button></div>`).join('')||'<p class="mute">No doses yet.</p>'}</div>
 <h2>Add a dose</h2><div class="card"><label for="sn">Name</label><input id="sn" type="text" placeholder="Afternoon pill"><label for="st" style="display:block;margin-top:10px">Time</label><input id="st" type="time" value="13:00"><button class="btn p" onclick="addSched()">Add dose</button></div>
-<h2>Phone alerts (ntfy)</h2><div class="card"><p class="mute">Install the ntfy app on your phone and your caregiver’s phone, then subscribe to this topic name in both.</p><label for="tp">Topic name</label><input id="tp" type="text" autocapitalize="off" autocomplete="off" value="${esc(S.topic)}" onchange="S.topic=this.value.trim();save();render()"><button class="btn" onclick="mkTopic()">Create a random topic</button><button class="btn p" onclick="testNt()" ${S.topic?'':'disabled'}>Send test alert</button><p class="mute" style="margin-top:8px">${esc(ntst)}</p>${S.topic?`<p class="mute">Camera link: the camera program sends its events to the topic <b>${esc(S.topic)}-in</b>.</p>`:''}
-<label class="chk"><input type="checkbox" ${S.pre?'checked':''} onchange="setOpt('pre',this.checked);backup()">Backup alerts for the next 3 days (experimental, may not cancel)</label><p class="mute">With backup on, alerts arrive without the page open, but a pill taken while the page is closed cannot cancel them, so you may get a false missed-dose alert.</p></div>
+<h2>WhatsApp alerts (CallMeBot)</h2><div class="card"><p class="mute">The caregiver saves CallMeBot’s WhatsApp number (get the current one at callmebot.com), sends it the message “I allow callmebot to send me messages”, and receives a key. Enter the caregiver’s number in the Alerts box below and the key here.</p><label for="ck">WhatsApp key</label><input id="ck" type="text" autocapitalize="off" autocomplete="off" value="${esc(S.cmb)}" onchange="S.cmb=this.value.trim();save()"><button class="btn p" onclick="testCmb()">Send test WhatsApp</button><p class="mute" style="margin-top:8px">${esc(cmbSt)}</p></div>
+<h2>Camera link</h2><div class="card"><p class="mute">The camera program on this laptop shares what it sees at this address. Medi Mind must be open in Chrome on the same laptop.</p><label for="cm">Address</label><input id="cm" type="text" autocapitalize="off" value="${esc(S.cam)}" onchange="S.cam=this.value.trim();camId=null;save()"><button class="btn" onclick="testCam()">Test camera link</button><p class="mute" style="margin-top:8px">${esc(camSt)}</p></div>
 <h2>Alerts</h2><div class="card"><label class="chk"><input type="checkbox" ${S.care?'checked':''} onchange="setOpt('care',this.checked)">Keep my caregiver updated (dose time, pill taken, missed)</label>
 <label for="ph" style="display:block;margin-top:6px">Caregiver phone number</label><input id="ph" type="tel" inputmode="tel" placeholder="+20 100 000 0000" value="${esc(S.phone)}" onchange="S.phone=this.value;save()">
 <label class="chk"><input type="checkbox" ${S.demo?'checked':''} onchange="setOpt('demo',this.checked)">Demo timing (15 seconds instead of 15 minutes)</label>
@@ -178,7 +173,8 @@ $('#app').innerHTML={today:vToday,history:vHistory,insights:vInsights,schedule:v
 $('#nav').innerHTML=TABS.map(t=>`<button onclick="go('${t[0]}')" ${t[0]===tab?'aria-current="page"':''}>${t[1]}</button>`).join('');
 document.title=(waiting()?'⏰ ':pend().length?'⚠ ':'')+'Medi Mind';live();document.documentElement.classList.toggle('lg',S.big)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});window.addEventListener('focus',tick);
-tick();render();backup();setInterval(tick,1000);
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swr=r}).catch(()=>{});navigator.serviceWorker.addEventListener('message',e=>handle(String(e.data)))}
+tick();render();setInterval(tick,1000);setInterval(pollCam,1500);
 </script>
 </body>
 </html>
