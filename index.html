@@ -81,27 +81,26 @@ function snooze(){const w=waiting();if(!w)return;const o=w.ex;w.ex+=W();w.rm=0;u
 function due(){if(dev&&dev.gatt&&dev.gatt.connected)return false;let ch=false;const n=Date.now();for(const s of S.sched){const[h,m]=s.time.split(':').map(Number),a=new Date();a.setHours(h,m,0,0);const k=dk(a)+'|'+s.id;if(n>=a&&!S.fired[k]&&a.getTime()>=s.born){S.fired[k]=1;if(release(s.name,a.getTime())){addLog('MOTOR,1');ch=true}}}return ch}
 function listen(){if(es&&es.u!==S.topic){es.close();es=null}if(!S.topic||es||!window.EventSource)return;es=new EventSource(NT+S.topic+'-in/sse');es.u=S.topic;es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='message')handle(m.message)}catch(x){}}}
 function tick(){listen();let ch=due();const n=Date.now(),w=W();for(const d of S.doses){if(d.st!=='waiting')continue;const e=n-d.rel-d.ex;
-if(d.rm<1&&e>w){d.rm=1;msg('Reminder: your '+d.name+' is still in the tray.');ch=true}
-if(d.rm<2&&e>1.5*w){d.rm=2;msg('Second reminder: please take your '+d.name+' now.');ch=true}
-if(e>2*w){d.st='missed';msg('Missed dose: '+d.name+' at '+t2(d.rel)+'.');if(S.care)msg('Medi Mind alert: '+d.name+' was not taken (due '+t2(d.rel)+').',1,S.ns[d.rel+':'+d.ex]);addLog('TIMEOUT,1');ch=true}}
+if(d.rm<1&&e>w){d.rm=1;{const t='Reminder: your '+d.name+' is still in the tray.';msg(t);push(t,'high')}ch=true}
+if(d.rm<2&&e>1.5*w){d.rm=2;{const t='Second reminder: please take your '+d.name+' now.';msg(t);push(t,'urgent')}ch=true}
+if(e>2*w){d.st='missed';msg('Missed dose: '+d.name+' at '+t2(d.rel)+'.');if(S.care){const ct='Medi Mind alert: '+d.name+' was not taken (due '+t2(d.rel)+').';(S.pre&&S.ns[d.rel+':'+d.ex]?Promise.resolve(true):nt('',ct,{Priority:'urgent',Tags:'pill'})).then(ok=>{msg(ct,1,ok);save();render()})}addLog('TIMEOUT,1');ch=true}}
 wl();if(++tc%60===0)backup();if(ch){save();render()}else live()}
 function cdText(d){const n=Date.now(),w=W();return d.rm<1?'Reminder in '+mmss(d.rel+d.ex+w-n):'Marked missed in '+mmss(d.rel+d.ex+2*w-n)}
 const NT='https://ntfy.sh/';
 async function cnote(text){if(!S.care)return;const ok=await nt('',text,{Tags:'pill'});if(!ok){msg(text,1,false);save();render()}}
 let ntErr='';
 const nt=(path,text,h)=>{if(!S.topic)return Promise.resolve(false);const q=new URLSearchParams(Object.assign({title:'Medi Mind'},Object.fromEntries(Object.entries(h||{}).map(([k,v])=>[k.toLowerCase(),v]))));
-return fetch(NT+S.topic+(path?'/'+path:'')+'?'+q,{method:'POST',body:text}).then(r=>{if(!r.ok)ntErr='ntfy replied '+r.status;return r.ok}).catch(e=>{ntErr=e.message;return false})};
+return fetch(NT+S.topic+(path?'/'+path:'')+'?'+q,{method:'POST',body:text,mode:'no-cors'}).then(()=>true).catch(e=>{ntErr=e.message;return false})};
+const push=(t,p)=>{if(!S.pre)nt('',t,{Priority:p,Tags:'pill'})};
 const ntDel=id=>S.topic?fetch(NT+S.topic+'/'+id,{method:'DELETE'}).catch(()=>0):Promise.resolve();
 function unsched(rel,ex){delete S.ns[rel+':'+ex];return Promise.all(['a','b','c'].map(p=>ntDel(p+rel+'x'+ex)))}
-async function sched(rel,name,ex){if(!S.topic||S.ns[rel+':'+ex])return;const w=W(),T=[[w,'a','Reminder: your '+name+' is still in the tray.','high'],[1.5*w,'b','Second reminder: please take your '+name+' now.','urgent']];if(S.care)T.push([2*w,'c','Medi Mind alert: '+name+' was not taken (due '+t2(rel)+').','urgent']);let ok=true;
+async function sched(rel,name,ex){if(!S.topic||!S.pre||S.ns[rel+':'+ex])return;const w=W(),T=[[w,'a','Reminder: your '+name+' is still in the tray.','high'],[1.5*w,'b','Second reminder: please take your '+name+' now.','urgent']];if(S.care)T.push([2*w,'c','Medi Mind alert: '+name+' was not taken (due '+t2(rel)+').','urgent']);let ok=true;
 for(const[o,p,tx,pr]of T){const at=Math.floor((rel+ex+o)/1000);if(at*1000<Date.now()+11000)continue;ok=(await nt(p+rel+'x'+ex,tx,{Delay:String(at),Priority:pr,Tags:'pill'}))&&ok}
 if(ok)S.ns[rel+':'+ex]=1;save()}
 function slots(s){const[h,m]=s.time.split(':').map(Number),o=[];for(let i=0;i<4;i++){const a=new Date();a.setDate(a.getDate()+i);a.setHours(h,m,0,0);if(a>Date.now()&&a-Date.now()<70*36e5&&a.getTime()>=s.born)o.push(a.getTime())}return o}
 function backup(){if(!S.topic||!S.pre)return;for(const k in S.ns)if(+k.split(':')[0]<Date.now()-864e5)delete S.ns[k];S.sched.forEach(s=>slots(s).forEach(a=>sched(a,s.name,0)))}
 function mkTopic(){const a=new Uint8Array(12);crypto.getRandomValues(a);S.topic='medimind-'+[...a].map(x=>(x%36).toString(36)).join('');save();render()}
-async function testNt(){ntErr='';ntst='Sending…';render();const ok=await nt('','Test from Medi Mind. If you see this, alerts work.',{Priority:'high'});ntst=ok?'Test sent. Check your phone.':'Could not send: '+(ntErr||'unknown error')+'. ';
-if(!ok){try{await fetch(NT+S.topic,{method:'POST',body:'Test from Medi Mind (basic mode).',mode:'no-cors'});ntst+='A basic message was still sent. If it reaches your phone, the topic is right.'}catch(e2){ntst+='ntfy.sh seems blocked on this network.'}}
-render()}
+async function testNt(){ntErr='';ntst='Sending…';render();const ok=await nt('','Test from Medi Mind. If you see this, alerts work.',{Priority:'high'});ntst=ok?'Sent. Check your phone. (On this network the app cannot read ntfy’s reply, so it cannot confirm delivery.)':'Could not send: '+(ntErr||'unknown error')+'. ntfy.sh may be blocked on this network.';render()}
 function live(){const w=waiting(),e=$('#cd');if(!w||!e)return;e.textContent=cdText(w);const tot=2*W(),left=Math.max(0,w.rel+w.ex+tot-Date.now()),r=$('#rg'),t=$('#rt');if(t)t.textContent=mmss(left);if(r){r.setAttribute('stroke-dashoffset',440*(1-left/tot));r.setAttribute('stroke',w.rm>=2?'var(--miss)':w.rm>=1?'var(--late)':'var(--brand)')}}
 function supply(){S.slots=Math.max(0,S.slots-1);if(S.slots===2||S.slots===0){const t=S.slots?'Refill soon: only '+S.slots+' doses left in the dispenser.':'The dispenser is empty. Please refill it.';msg(t);nt('',t,{Priority:'high',Tags:'warning'})}}
 const gr=()=>{const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'};
@@ -159,7 +158,7 @@ function vSchedule(){const nt=typeof Notification!=='undefined'&&Notification.pe
 return `<h1>Schedule</h1>${banner()}<div class="card">${S.sched.map(s=>`<div class="row"><span><b>${esc(s.time)}</b> ${esc(s.name)}</span><button class="btn sm" onclick="delSched(${s.id})" aria-label="Remove ${esc(s.name)}">Remove</button></div>`).join('')||'<p class="mute">No doses yet.</p>'}</div>
 <h2>Add a dose</h2><div class="card"><label for="sn">Name</label><input id="sn" type="text" placeholder="Afternoon pill"><label for="st" style="display:block;margin-top:10px">Time</label><input id="st" type="time" value="13:00"><button class="btn p" onclick="addSched()">Add dose</button></div>
 <h2>Phone alerts (ntfy)</h2><div class="card"><p class="mute">Install the ntfy app on your phone and your caregiver’s phone, then subscribe to this topic name in both.</p><label for="tp">Topic name</label><input id="tp" type="text" autocapitalize="off" autocomplete="off" value="${esc(S.topic)}" onchange="S.topic=this.value.trim();save();render()"><button class="btn" onclick="mkTopic()">Create a random topic</button><button class="btn p" onclick="testNt()" ${S.topic?'':'disabled'}>Send test alert</button><p class="mute" style="margin-top:8px">${esc(ntst)}</p>${S.topic?`<p class="mute">Camera link: the camera program sends its events to the topic <b>${esc(S.topic)}-in</b>.</p>`:''}
-<label class="chk"><input type="checkbox" ${S.pre?'checked':''} onchange="setOpt('pre',this.checked);backup()">Backup alerts for the next 3 days, even if this page is closed</label><p class="mute">With backup on, alerts arrive without the page open, but a pill taken while the page is closed cannot cancel them, so you may get a false missed-dose alert.</p></div>
+<label class="chk"><input type="checkbox" ${S.pre?'checked':''} onchange="setOpt('pre',this.checked);backup()">Backup alerts for the next 3 days (experimental, may not cancel)</label><p class="mute">With backup on, alerts arrive without the page open, but a pill taken while the page is closed cannot cancel them, so you may get a false missed-dose alert.</p></div>
 <h2>Alerts</h2><div class="card"><label class="chk"><input type="checkbox" ${S.care?'checked':''} onchange="setOpt('care',this.checked)">Keep my caregiver updated (dose time, pill taken, missed)</label>
 <label for="ph" style="display:block;margin-top:6px">Caregiver phone number</label><input id="ph" type="tel" inputmode="tel" placeholder="+20 100 000 0000" value="${esc(S.phone)}" onchange="S.phone=this.value;save()">
 <label class="chk"><input type="checkbox" ${S.demo?'checked':''} onchange="setOpt('demo',this.checked)">Demo timing (15 seconds instead of 15 minutes)</label>
